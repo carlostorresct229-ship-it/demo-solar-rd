@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre-Calificador Solar República Dominicana — Demo 20 Empresas</title>
+  <meta name="description" content="Calcula tu ahorro solar en República Dominicana (EDESUR, EDENORTE, EDEESTE, CEPM Punta Cana), compara Híbrido vs. On-Grid bajo SIE-007-2026-REG y estima tu 40% ISR Ley 57-07." />
+  <meta property="og:title" content="Simulador Solar República Dominicana — EDEs / CEPM + Ley 57-07" />
+  <meta property="og:description" content="Descubre si estás en la trampa de los >700 kWh, compara Híbrido vs. On-Grid bajo SIE-007-2026-REG y recibe tu resumen en 60 segundos." />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: var(--background, #f1f5f9);
+      --fg: var(--foreground, #0f172a);
+      --card-bg: var(--card, #ffffff);
+      --card-fg: var(--card-foreground, #0f172a);
+      --muted-bg: var(--muted, #f8fafc);
+      --muted-fg: var(--muted-foreground, #475569);
+      --border-col: var(--border, #cbd5e1);
+      --primary-col: var(--primary, #0f766e);
+      --primary-fg: var(--primary-foreground, #ffffff);
+      --success-col: var(--success, #15803d);
+      --warning-col: var(--warning, #b45309);
+      --error-col: var(--error, #b91c1c);
+      --info-col: var(--info, #1d4ed8);
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .surface-card {
+      background-color: var(--card-bg);
+      color: var(--card-fg);
+      border: 1px solid var(--border-col);
+    }
+
+    .surface-muted {
+      background-color: var(--muted-bg);
+      border: 1px solid var(--border-col);
+    }
+
+    .choice-btn {
+      background-color: var(--card-bg);
+      color: var(--fg);
+      border: 1px solid var(--border-col);
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--primary-col);
+    }
+
+    .choice-btn.active {
+      background-color: var(--primary-col);
+      color: var(--primary-fg);
+      border-color: var(--primary-col);
+    }
+
+    .choice-btn.active .sub-label {
+      color: var(--primary-fg);
+      opacity: 0.9;
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary-col);
+    }
+
+    .badge-high {
+      background-color: color-mix(in srgb, var(--success-col) 14%, transparent);
+      color: var(--success-col);
+      border: 1px solid color-mix(in srgb, var(--success-col) 35%, transparent);
+    }
+
+    .badge-mid {
+      background-color: color-mix(in srgb, var(--warning-col) 14%, transparent);
+      color: var(--warning-col);
+      border: 1px solid color-mix(in srgb, var(--warning-col) 35%, transparent);
+    }
+
+    .badge-low {
+      background-color: color-mix(in srgb, var(--error-col) 12%, transparent);
+      color: var(--error-col);
+      border: 1px solid color-mix(in srgb, var(--error-col) 35%, transparent);
+    }
+
+    .badge-info {
+      background-color: color-mix(in srgb, var(--info-col) 12%, transparent);
+      color: var(--info-col);
+      border: 1px solid color-mix(in srgb, var(--info-col) 30%, transparent);
+    }
+
+    .wa-cta {
+      background-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .wa-cta:hover {
+      background-color: #15803d;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-4 px-3 sm:px-6">
+  <div class="max-w-5xl mx-auto space-y-4">
+
+    <!-- Barra Modo Demo Agencia (20 Prospectos RD) -->
+    <div id="demoBar" class="surface-muted rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="badge-info text-xs font-semibold px-2.5 py-1 rounded-full">Modo Demo Agencia · República Dominicana (20 empresas)</span>
+        <span class="text-xs text-[var(--muted-fg)]">Cambia el prospecto o usa <code>?empresa=clave&amp;clean=1</code>:</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="companySelect" class="sr-only">Seleccionar empresa solar RD</label>
+        <select id="companySelect" class="surface-card text-xs sm:text-sm font-medium rounded-lg px-3 py-1.5 outline-none cursor-pointer w-full sm:w-auto">
+          <optgroup label="Lote 1 — República Dominicana (1–10)">
+            <option value="powerhaus">1. Power Haus (Santo Domingo · Punta Cana)</option>
+            <option value="cgtdo">2. CGT DO SRL (Santo Domingo · Santiago)</option>
+            <option value="construind">3. Construind RD (Santo Domingo)</option>
+            <option value="solcaribe">4. Sol Caribe RD (Santiago · Costa Norte)</option>
+            <option value="lisdaka">5. LISDAKA Dominicana (Santo Domingo)</option>
+            <option value="petasolare">6. Petasolare SRL (Santiago)</option>
+            <option value="raas">7. RAAS Solar, S.R.L. (Santo Domingo)</option>
+            <option value="rensa">8. RENSA Solar (Punta Cana · SD · Santiago)</option>
+            <option value="ionenergy">9. ION Energy Latam (Santiago / La Vega)</option>
+            <option value="exen">10. EXEN S.R.L. (Santo Domingo · ASOFER)</option>
+          </optgroup>
+          <optgroup label="Lote 2 — República Dominicana (11–20)">
+            <option value="enestar">11. Enestar S.R.L. (Santiago)</option>
+            <option value="podersolar">12. Poder Solar RD (Santo Domingo Oeste)</option>
+            <option value="towards">13. Towards Dominicana SRL (Santo Domingo)</option>
+            <option value="fondeur">14. Fondeur Solar Corp. (Santo Domingo Oeste)</option>
+            <option value="solaresdom">15. Solares Dominicana (SD · PR · Miami)</option>
+            <option value="sunstar">16. Sun Star Investments SRL (Piantini, SD)</option>
+            <option value="sirensa">17. Sirensa SRL (Santo Domingo)</option>
+            <option value="fotona">18. Fotona Dominicana (Santo Domingo)</option>
+            <option value="sedeste">19. Sedeste SRL (Punta Cana · La Romana)</option>
+            <option value="suseinca">20. SUSEINCA SRL (Punta Cana · SD)</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <!-- Header Marca -->
+    <header class="surface-card rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap mb-1.5">
+            <span id="brandBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-md badge-high">Power Haus</span>
+            <span id="brandLocation" class="text-xs text-[var(--muted-fg)]">Santo Domingo · Punta Cana · Toda RD</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Pre-Calificador Solar República Dominicana</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-fg)] mt-1">
+            Evalúa si estás en la <strong class="text-[var(--fg)]">trampa de los &gt;700 kWh</strong>, compara <strong class="text-[var(--fg)]">Híbrido vs. On-Grid (SIE-007-2026-REG)</strong> y calcula tu crédito fiscal <strong class="text-[var(--fg)]">Ley 57-07</strong>.
+          </p>
+        </div>
+        <div class="surface-muted rounded-xl px-3.5 py-2.5 text-left sm:text-right shrink-0">
+          <div class="text-xs text-[var(--muted-fg)]">Normativa vigente</div>
+          <div class="text-sm font-bold">SIE-007-2026-REG</div>
+          <div class="text-xs text-[var(--muted-fg)]">Ley 57-07 (40% ISR + 0% ITBIS)</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Grid 2 Columnas -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Columna Izquierda: Inputs -->
+      <section class="lg:col-span-7 surface-card rounded-2xl p-5 space-y-5">
+
+        <!-- Paso 1: Distribuidora Eléctrica -->
+        <div>
+          <label class="block text-sm font-semibold mb-2">1. ¿Cuál es tu distribuidora eléctrica?</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="utilityGroup">
+            <button type="button" data-utility="edes" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-xs sm:text-sm font-semibold">EDEs (BTS-1)</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">EDESUR · EDENORTE · EDEESTE</div>
+            </button>
+            <button type="button" data-utility="cepm" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-xs sm:text-sm font-semibold">CEPM</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Punta Cana / Bávaro (RD$22.90)</div>
+            </button>
+            <button type="button" data-utility="cenetur" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-xs sm:text-sm font-semibold">CENETUR</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Cap Cana (RD$25.21/kWh)</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Paso 2: Factura mensual -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+            <label for="billSlider" class="text-sm font-semibold">2. Factura mensual promedio de luz</label>
+            <div class="text-right">
+              <span id="billRD" class="text-lg font-bold text-[var(--primary-col)]">RD$18,500</span>
+              <span id="billUSD" class="text-xs text-[var(--muted-fg)] ml-1">(≈ US$303/mes)</span>
+            </div>
+          </div>
+          <input id="billSlider" type="range" min="3000" max="120000" step="500" value="18500" class="w-full cursor-pointer" />
+          <div class="flex justify-between text-xs text-[var(--muted-fg)] mt-1">
+            <span>RD$3,000</span>
+            <span id="kwhEstimate" class="font-semibold text-[var(--fg)]">≈ 1,413 kWh / mes</span>
+            <span>RD$120,000+</span>
+          </div>
+
+          <div id="tariffAlert" class="mt-2.5 rounded-xl p-3 text-xs leading-relaxed badge-mid"></div>
+        </div>
+
+        <!-- Paso 3: Tipo de propiedad -->
+        <div>
+          <label class="block text-sm font-semibold mb-2">3. Tipo de propiedad</label>
+          <div class="grid grid-cols-3 gap-2" id="propGroup">
+            <button type="button" data-prop="casa" class="choice-btn rounded-xl p-2.5 text-center cursor-pointer">
+              <div class="text-xs sm:text-sm font-semibold">Casa / Apto</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)]">Residencial</div>
+            </button>
+            <button type="button" data-prop="villa" class="choice-btn rounded-xl p-2.5 text-center cursor-pointer">
+              <div class="text-xs sm:text-sm font-semibold">Villa / Airbnb</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)]">Turismo</div>
+            </button>
+            <button type="button" data-prop="comercial" class="choice-btn rounded-xl p-2.5 text-center cursor-pointer">
+              <div class="text-xs sm:text-sm font-semibold">Comercio</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)]">Pyme / Nave</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Paso 4: Comparador SIE-007-2026-REG -->
+        <div>
+          <label class="block text-sm font-semibold mb-2">4. Arquitectura solar (Reglamento SIE-007-2026-REG)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="archGroup">
+            <button type="button" data-arch="hibrido" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-sm font-semibold">Híbrido con Batería de Litio</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Cero apagones + reduce Cargo por Uso de Red (~25%)</div>
+            </button>
+            <button type="button" data-arch="ongrid" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-sm font-semibold">On-Grid (Inyección a Red)</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Menor inversión inicial · Aplica cargo de red SIE-2026</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Paso 5: Forma de pago -->
+        <div>
+          <label class="block text-sm font-semibold mb-2">5. Modalidad preferida</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="payGroup">
+            <button type="button" data-pay="contado" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-sm font-semibold">Inversión Propia / Empresa</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Máximo ROI + Crédito Fiscal 40% ISR (Ley 57-07)</div>
+            </button>
+            <button type="button" data-pay="financiado" class="choice-btn rounded-xl p-3 text-left cursor-pointer">
+              <div class="text-sm font-semibold">Financiamiento Verde RD</div>
+              <div class="sub-label text-xs text-[var(--muted-fg)] mt-0.5">Popular / BHD / Asoc. Cibao (hasta 84 meses)</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Paso 6: Datos del cliente -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label for="clientName" class="block text-xs font-semibold mb-1">Tu nombre</label>
+            <input id="clientName" type="text" placeholder="Ej. Miguel Almonte" class="surface-card w-full rounded-lg px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label for="clientCity" class="block text-xs font-semibold mb-1">Ciudad / Provincia</label>
+            <select id="clientCity" class="surface-card w-full rounded-lg px-3 py-2 text-sm outline-none">
+              <option value="Santo Domingo">Santo Domingo</option>
+              <option value="Punta Cana / Bávaro">Punta Cana / Bávaro</option>
+              <option value="Cap Cana">Cap Cana</option>
+              <option value="Santiago de los Caballeros">Santiago de los Caballeros</option>
+              <option value="La Romana / Bayahíbe">La Romana / Bayahíbe</option>
+              <option value="Puerto Plata / Sosúa / Cabarete">Puerto Plata / Sosúa / Cabarete</option>
+              <option value="San Cristóbal">San Cristóbal</option>
+              <option value="La Vega / Jarabacoa">La Vega / Jarabacoa</option>
+              <option value="Otra provincia de RD">Otra provincia de RD</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Columna Derecha: Resultados y WhatsApp -->
+      <aside class="lg:col-span-5 space-y-4">
+
+        <!-- Tarjeta KPIs -->
+        <div class="surface-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-fg)]">Pre-Diagnóstico RD</span>
+            <span id="leadBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full badge-high">Lead Calificado · Prioridad Alta</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="surface-muted rounded-xl p-3">
+              <div class="text-xs text-[var(--muted-fg)]">Ahorro mensual est.</div>
+              <div id="kpiMonthly" class="text-base sm:text-lg font-bold text-[var(--success-col)] mt-0.5">RD$15,725</div>
+              <div id="kpiFiveYear" class="text-xs text-[var(--muted-fg)] mt-0.5">≈ US$258/mes · US$15.5k en 5a</div>
+            </div>
+            <div class="surface-muted rounded-xl p-3">
+              <div class="text-xs text-[var(--muted-fg)]">Sistema sugerido</div>
+              <div id="kpiSystem" class="text-base sm:text-lg font-bold mt-0.5">10.5 kWp</div>
+              <div id="kpiDetails" class="text-xs text-[var(--muted-fg)] mt-0.5">17 placas + 16 kWh litio</div>
+            </div>
+            <div class="surface-muted rounded-xl p-3">
+              <div class="text-xs text-[var(--muted-fg)]">Crédito Fiscal (Ley 57-07)</div>
+              <div id="kpiTax" class="text-base sm:text-lg font-bold text-[var(--primary-col)] mt-0.5">Hasta US$6,400</div>
+              <div class="text-xs text-[var(--muted-fg)] mt-0.5">40% ISR en 3 años + 0% ITBIS</div>
+            </div>
+            <div class="surface-muted rounded-xl p-3">
+              <div id="kpiPayLabel" class="text-xs text-[var(--muted-fg)]">Retorno estimado (ROI)</div>
+              <div id="kpiPayVal" class="text-base sm:text-lg font-bold mt-0.5">3.4 años</div>
+              <div id="kpiPayNote" class="text-xs text-[var(--muted-fg)] mt-0.5">Con crédito fiscal Ley 57-07</div>
+            </div>
+          </div>
+
+          <div id="sieBox" class="surface-muted rounded-xl p-3 text-xs leading-relaxed text-[var(--muted-fg)]"></div>
+          <div id="invBox" class="surface-muted rounded-xl p-3 text-xs leading-relaxed text-[var(--muted-fg)]"></div>
+        </div>
+
+        <!-- Tarjeta WhatsApp -->
+        <div class="surface-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">Resumen estructurado para WhatsApp</h2>
+            <span id="waTargetTag" class="text-xs text-[var(--muted-fg)]">+1 (829) 341-3671</span>
+          </div>
+
+          <pre id="waPreview" class="surface-muted rounded-xl p-3 text-xs whitespace-pre-wrap font-sans leading-relaxed text-[var(--fg)]"></pre>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <a id="waButton" href="#" target="_blank" rel="noopener noreferrer" class="wa-cta flex-1 text-center text-sm font-semibold py-2.5 px-4 rounded-xl transition cursor-pointer">
+              Enviar resumen por WhatsApp
+            </a>
+            <button type="button" id="copyBtn" class="choice-btn text-sm font-semibold py-2.5 px-4 rounded-xl cursor-pointer">
+              Copiar
+            </button>
+          </div>
+
+          <p id="filterNote" class="text-xs text-[var(--muted-fg)] leading-relaxed">
+            Vista dueño de empresa: recibes distribuidora, consumo en kWh, factura y modalidad antes de asignar un ingeniero.
+          </p>
+        </div>
+
+      </aside>
+    </div>
+
+    <footer class="text-center text-xs text-[var(--muted-fg)] pb-4 px-2">
+      Estimación referencial basada en tarifas BTS-1 EDEs (&gt;700 kWh ≈ RD$13.09/kWh), CEPM (RD$22.90/kWh), CENETUR (RD$25.21/kWh), Resolución SIE-007-2026-REG y Ley 57-07 (crédito 40% ISR sujeto a aprobación CNE/DGII).
+    </footer>
+  </div>
+
+  <script>
+    const FX_RATE = 61;
+
+    const COMPANIES = {
+      // Lote 1 (1–10)
+      powerhaus: {
+        name: "Power Haus",
+        location: "Santo Domingo · Punta Cana · Toda RD",
+        wa: "18293413671",
+        waDisplay: "+1 (829) 341-3671",
+        defaultCity: "Santo Domingo",
+        defaultUtility: "edes"
+      },
+      cgtdo: {
+        name: "CGT DO SRL",
+        location: "Santo Domingo · Santiago · Toda RD",
+        wa: "18095157809",
+        waDisplay: "+1 (809) 515-7809",
+        defaultCity: "Santiago de los Caballeros",
+        defaultUtility: "edes"
+      },
+      construind: {
+        name: "Construind RD",
+        location: "Santo Domingo · Cobertura Nacional",
+        wa: "18092748372",
+        waDisplay: "+1 (809) 274-8372",
+        defaultCity: "Santo Domingo",
+        defaultUtility: "edes"
+      },
+      solcaribe: {
+        name: "Sol Caribe RD",
+        location: "Santiago · Sosúa · Cabarete · Puerto Plata",
+        wa: "18498028229",
+        waDisplay: "+1 (849) 802-8229",
+        defaultCity: "Santiago de los Caballeros",
+        defaultUtility: "edes"
+      },
+      lisdaka: {
+        name: "LISDAKA Dominicana",
+        location: "Santo Domingo · Instalaciones Fotovoltaicas",
+        wa: "18292139343",
+        waDisplay: "+1 (829) 213-9343",
+        defaultCity: "Santo Domingo",
+        defaultUtility: "edes"
+      },
+      petasolare: {
+        name: "Petasolare SRL",
+        location: "Santiago de los Caballeros · Toda RD",
+        wa: "18093824286",
+        waDisplay: "+1 (809) 382-4286",
+        defaultCity: "Santiago de los Caballeros",
+        defaultUtility: "edes"
+      },
+      raas: {
+        name: "RAAS Solar, S.R.L.",
+        location: "Santo Domingo · Azua · Ocoa · Mao",
+        wa: "18096202099",
+        waDisplay: "+1 (809) 620-2099",
+        defaultCity: "Santo Domingo",
+        defaultUtility: "edes"
+      },
+      rensa: {
+        name: "RENSA Solar",
+        location: "Punta Cana · Santo Domingo · Santiago",
+        wa: "18295202635",
+        waDisplay: "+1 (829) 520-2635",
+        defaultCity: "Punta Cana / Bávaro",
+        defaultUtility: "cepm"
+      },
+      ionenergy: {
+        name: "ION Energy Latam",
+        location: "Santiago / La Vega · Inversores y Litio",
+        wa: "18292134401",
+        waDisplay: "+1 (829) 213-4401",
+        defaultCity: "Santiago de los Caballeros",
+        defaultUtility: "edes"
+      },
+      exen: {
+        name: "EXEN S.R.L.",
+        location: "Santo Domingo · Ingeniería Solar (ASOFER)",
+        wa: "18095353936",
+        waDisplay: "+1 (809) 535-3936",
+        defaultCity: "Santo Domingo",
+        defaultUtility: "edes"
+      },
+
+      // Lote 2 (11–20)
+      enestar: {
+        name: "Enestar Energía Renovable, S.R.L.",
+        location: "Santiago · +500 Proyectos desde 2013",
+        wa: "18096962384",
+        waDisplay: "+1 (809) 696-2384",
+        defaultCity: "Santiago de los Caballeros",
+        defaultUtility: "edes"
+      },
+      podersolar: {
+        name: "Poder Solar RD",
+        location: "Santo Domingo Oeste · Paneles e Inversores",
+        wa: "18297318403",
+        waDisplay: "+1 (829) 731-8403",
+        defaultCity: "Santo Domingo",
+        defaultUtility: "edes"
+      },
+      towards: {
+        name: "Towards Dominicana SRL",
+        location: "Santo Domingo · +18 Años · Marca Propia y Deye",
+        wa: "18093793703",
+        waDisplay: "+1 (809) 379-3703",
+        defaultCity: "Santo Domingo",
+        defaultUtility: "edes"
+      },
+      fondeur: {
+        name: "Fondeur Solar Corporation",
+        location: "Santo Domingo Oeste · On-Grid, Híbrido y Off-Grid",
+        wa: "18493575780",
+        waDisplay: "+1 (849) 357-5780",
+        defaultCity: "Santo Domingo",
+        defaultUtility: "edes"
+      },
+      solaresdom: {
+        name: "Solares Dominicana",
+        location: "Santo Domingo · Puerto Rico · Miami",
+        wa: "18095404858",
+        waDisplay: "+1 (809) 540-4858",
+        defaultCity: "Santo Domingo",
+        defaultUtility: "edes"
+      },
+      sunstar: {
+        name: "Sun Star Investments SRL",
+        location: "Piantini, Santo Domingo · Empresas e Instituciones",
+        wa: "18299583819",
+        waDisplay: "+1 (829) 958-3819",
+        defaultCity: "Santo Domingo",
+        defaultUtility: "edes"
+      },
+      sirensa: {
+        name: "Sirensa SRL",
+        location: "Santo Domingo · Residencial, Turístico e Industrial",
+        wa: "18092210523",
+        waDisplay: "+1 (809) 221-0523",
+        defaultCity: "Santo Domingo",
+        defaultUtility: "edes"
+      },
+      fotona: {
+        name: "Fotona Dominicana",
+        location: "Santo Domingo · Empresas y Viviendas desde 2005",
+        wa: "18095497049",
+        waDisplay: "+1 (809) 549-7049",
+        defaultCity: "Santo Domingo",
+        defaultUtility: "edes"
+      },
+      sedeste: {
+        name: "Sedeste SRL",
+        location: "Punta Cana · Cap Cana · La Romana",
+        wa: "18297719617",
+        waDisplay: "+1 (829) 771-9617",
+        defaultCity: "Punta Cana / Bávaro",
+        defaultUtility: "cepm"
+      },
+      suseinca: {
+        name: "SUSEINCA SRL",
+        location: "Punta Cana · Santo Domingo · Victron y WeCo",
+        wa: "18099981120",
+        waDisplay: "+1 (809) 998-1120",
+        defaultCity: "Punta Cana / Bávaro",
+        defaultUtility: "cepm"
+      }
+    };
+
+    const state = {
+      companyKey: "powerhaus",
+      utility: "edes",
+      billRD: 18500,
+      prop: "casa",
+      arch: "hibrido",
+      pay: "contado",
+      name: "",
+      city: "Santo Domingo"
+    };
+
+    const el = {
+      companySelect: document.getElementById("companySelect"),
+      brandBadge: document.getElementById("brandBadge"),
+      brandLocation: document.getElementById("brandLocation"),
+      billSlider: document.getElementById("billSlider"),
+      billRD: document.getElementById("billRD"),
+      billUSD: document.getElementById("billUSD"),
+      kwhEstimate: document.getElementById("kwhEstimate"),
+      tariffAlert: document.getElementById("tariffAlert"),
+      clientName: document.getElementById("clientName"),
+      clientCity: document.getElementById("clientCity"),
+      leadBadge: document.getElementById("leadBadge"),
+      kpiMonthly: document.getElementById("kpiMonthly"),
+      kpiFiveYear: document.getElementById("kpiFiveYear"),
+      kpiSystem: document.getElementById("kpiSystem"),
+      kpiDetails: document.getElementById("kpiDetails"),
+      kpiTax: document.getElementById("kpiTax"),
+      kpiPayLabel: document.getElementById("kpiPayLabel"),
+      kpiPayVal: document.getElementById("kpiPayVal"),
+      kpiPayNote: document.getElementById("kpiPayNote"),
+      sieBox: document.getElementById("sieBox"),
+      invBox: document.getElementById("invBox"),
+      waTargetTag: document.getElementById("waTargetTag"),
+      waPreview: document.getElementById("waPreview"),
+      waButton: document.getElementById("waButton"),
+      copyBtn: document.getElementById("copyBtn"),
+      filterNote: document.getElementById("filterNote")
+    };
+
+    function fmtRD(n) {
+      return "RD$" + Math.round(n).toLocaleString("en-US");
+    }
+
+    function fmtUSD(n) {
+      return "US$" + Math.round(n).toLocaleString("en-US");
+    }
+
+    function updateGroup(sel, attr, val) {
+      document.querySelectorAll(sel).forEach(b => {
+        b.classList.toggle("active", b.getAttribute(attr) === val);
+      });
+    }
+
+    function updateAllButtons() {
+      updateGroup("#utilityGroup button", "data-utility", state.utility);
+      updateGroup("#propGroup button", "data-prop", state.prop);
+      updateGroup("#archGroup button", "data-arch", state.arch);
+      updateGroup("#payGroup button", "data-pay", state.pay);
+    }
+
+    function applyCompany(key) {
+      const comp = COMPANIES[key] || COMPANIES.powerhaus;
+      state.companyKey = key in COMPANIES ? key : "powerhaus";
+      el.companySelect.value = state.companyKey;
+      el.brandBadge.textContent = comp.name;
+      el.brandLocation.textContent = comp.location;
+      el.waTargetTag.textContent = comp.waDisplay;
+      state.city = comp.defaultCity;
+      el.clientCity.value = comp.defaultCity;
+      state.utility = comp.defaultUtility;
+      updateAllButtons();
+      calculate();
+    }
+
+    function calculate() {
+      const comp = COMPANIES[state.companyKey];
+      const billRD = Number(state.billRD);
+      const billUSD = billRD / FX_RATE;
+
+      let rateRD = 13.09;
+      let isSubsidized = false;
+      let isHighTrap = false;
+
+      if (state.utility === "cepm") {
+        rateRD = 22.90;
+      } else if (state.utility === "cenetur") {
+        rateRD = 25.21;
+      } else {
+        if (billRD < 4200) {
+          rateRD = 7.20;
+          isSubsidized = true;
+        } else if (billRD < 9200) {
+          rateRD = 10.50;
+        } else {
+          rateRD = 13.09;
+          isHighTrap = true;
+        }
+      }
+
+      const kwhMonth = Math.round(billRD / rateRD);
+      el.billRD.textContent = fmtRD(billRD);
+      el.billUSD.textContent = `(≈ ${fmtUSD(billUSD)}/mes)`;
+      el.kwhEstimate.textContent = `≈ ${kwhMonth.toLocaleString("en-US")} kWh / mes`;
+
+      el.tariffAlert.className = "mt-2.5 rounded-xl p-3 text-xs leading-relaxed";
+      if (state.utility === "cepm" || state.utility === "cenetur") {
+        el.tariffAlert.classList.add("badge-high");
+        el.tariffAlert.innerHTML = `<strong>Zona turística de tarifa premium (${state.utility.toUpperCase()} — RD$${rateRD.toFixed(2)}/kWh):</strong> El retorno solar con baterías de autoconsumo en Punta Cana / Cap Cana es de los más rápidos del Caribe.`;
+      } else if (isHighTrap || kwhMonth >= 700) {
+        el.tariffAlert.classList.add("badge-mid");
+        el.tariffAlert.innerHTML = `<strong>¡Alerta Trampa &gt;700 kWh!</strong> Al pasar de 700 kWh en las EDEs, pierdes el subsidio y pagas todo el bloque a ~RD$13.09+/kWh. Eres candidato prioritario para energía solar.`;
+      } else if (isSubsidized || kwhMonth < 320) {
+        el.tariffAlert.classList.add("badge-low");
+        el.tariffAlert.innerHTML = `<strong>Consumo bajo / subsidiado (&lt;320 kWh):</strong> Con tu tarifa actual subsidiada, un sistema completo tarda más en recuperarse. Recomendable principalmente si buscas respaldo contra apagones.`;
+      } else {
+        el.tariffAlert.classList.add("badge-info");
+        el.tariffAlert.innerHTML = `<strong>Consumo intermedio (${kwhMonth} kWh/mes):</strong> A un paso del salto de los 700 kWh. Un sistema solar estabiliza tu factura y protege tu casa de apagones.`;
+      }
+
+      const kwp = Math.max(3.3, Math.round((kwhMonth / 140) * 10) / 10);
+      const panels = Math.max(6, Math.ceil((kwp * 1000) / 600));
+      const batKwh = state.arch === "hibrido" ? (kwhMonth >= 1500 ? 32 : kwhMonth >= 900 ? 16 : 10) : 0;
+
+      const capexUSD = state.arch === "hibrido"
+        ? (kwp * 1180 + batKwh * 340 + 1400)
+        : (kwp * 1020 + 950);
+
+      const savingsPct = state.arch === "hibrido" ? 0.85 : (kwp < 10 ? 0.70 : 0.78);
+      const monthlySaveRD = billRD * savingsPct;
+      const monthlySaveUSD = monthlySaveRD / FX_RATE;
+      const fiveYearUSD = monthlySaveUSD * 60;
+
+      const taxCreditUSD = capexUSD * 0.40;
+      const netCapexUSD = capexUSD - taxCreditUSD;
+      const roiYears = Math.max(1.8, netCapexUSD / (monthlySaveUSD * 12));
+
+      const r = 0.14 / 12;
+      const n = 84;
+      const principalRD = (capexUSD * FX_RATE) * 0.80;
+      const monthlyLoanRD = principalRD * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+
+      el.leadBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full";
+      let tierLabel = "";
+      if (state.utility === "cepm" || state.utility === "cenetur" || kwhMonth >= 700 || state.prop === "comercial" || state.prop === "villa") {
+        el.leadBadge.classList.add("badge-high");
+        tierLabel = "Lead Calificado · Prioridad Alta";
+      } else if (kwhMonth >= 350) {
+        el.leadBadge.classList.add("badge-mid");
+        tierLabel = "Lead Viable · Consumo Medio";
+      } else {
+        el.leadBadge.classList.add("badge-low");
+        tierLabel = "Consumo Subsidiado (Filtrado)";
+      }
+      el.leadBadge.textContent = tierLabel;
+
+      el.kpiMonthly.textContent = fmtRD(monthlySaveRD);
+      el.kpiFiveYear.textContent = `≈ ${fmtUSD(monthlySaveUSD)}/mes · ${fmtUSD(fiveYearUSD)} en 5a`;
+      el.kpiSystem.textContent = `${kwp.toFixed(1)} kWp`;
+      el.kpiDetails.textContent = batKwh > 0 ? `${panels} placas + ${batKwh} kWh litio` : `${panels} placas · Inyección red`;
+      el.kpiTax.textContent = `Hasta ${fmtUSD(taxCreditUSD)}`;
+
+      if (state.pay === "financiado") {
+        el.kpiPayLabel.textContent = "Cuota Verde est. (84m)";
+        el.kpiPayVal.textContent = fmtRD(monthlyLoanRD) + "/mes";
+        el.kpiPayNote.textContent = "Ref. 80% financiado (14% anual)";
+      } else {
+        el.kpiPayLabel.textContent = "Retorno estimado (ROI)";
+        el.kpiPayVal.textContent = `${roiYears.toFixed(1)} años`;
+        el.kpiPayNote.textContent = "Con crédito fiscal 40% Ley 57-07";
+      }
+
+      if (state.arch === "hibrido") {
+        el.sieBox.innerHTML = `<strong class="text-[var(--fg)]">Ventaja Híbrida bajo SIE-007-2026-REG:</strong> Al almacenar tu propia energía en baterías de litio, sigues con luz en apagones y reduces la energía sujeta al Cargo por Uso de Red (~25%).`;
+      } else {
+        const feeText = state.utility === "edes" ? "RD$3.78–4.02/kWh" : "RD$5.73–6.30/kWh";
+        el.sieBox.innerHTML = `<strong class="text-[var(--fg)]">Nota SIE-007-2026-REG (On-Grid):</strong> Excedentes compensados al 100% y medidor bidireccional sin costo, aplicando el Cargo por Uso de Red (${feeText}) en sistemas &lt;10 kW. Sin batería, se apaga durante apagones.`;
+      }
+
+      el.invBox.innerHTML = `Inversión referencial llave en mano: <strong class="text-[var(--fg)]">${fmtUSD(capexUSD * 0.90)} – ${fmtUSD(capexUSD * 1.12)} USD</strong> (exento de 18% ITBIS bajo Ley 57-07). Sujeta a inspección de techo.`;
+
+      const utilNames = { edes: "EDEs (EDESUR/EDENORTE/EDEESTE)", cepm: "CEPM (Punta Cana/Bávaro)", cenetur: "CENETUR (Cap Cana)" };
+      const propNames = { casa: "Casa / Residencia", villa: "Villa / Airbnb", comercial: "Comercio / Empresa" };
+      const archNames = { hibrido: `Híbrido con Batería (${batKwh} kWh litio)`, ongrid: "On-Grid Interconectado" };
+      const payNames = { contado: "Inversión propia (Ley 57-07)", financiado: "Financiamiento Verde RD" };
+      const clientLabel = state.name.trim() || "Cliente interesado";
+
+      const msg = [
+        `Hola equipo de ${comp.name}, completé el pre-calificador solar en su web:`,
+        "",
+        `• Nombre: ${clientLabel}`,
+        `• Ciudad/Provincia: ${state.city}`,
+        `• Distribuidora: ${utilNames[state.utility]}`,
+        `• Factura mensual: ${fmtRD(billRD)} (≈ ${kwhMonth} kWh/mes)`,
+        `• Propiedad: ${propNames[state.prop]}`,
+        `• Arquitectura: ${archNames[state.arch]}`,
+        `• Modalidad: ${payNames[state.pay]}`,
+        `• Sistema sugerido: ${kwp.toFixed(1)} kWp (${panels} placas${batKwh > 0 ? " + " + batKwh + " kWh" : ""})`,
+        `• Clasificación: ${tierLabel}`,
+        "",
+        "Quisiera coordinar una evaluación técnica y propuesta formal."
+      ].join("\n");
+
+      el.waPreview.textContent = msg;
+      el.waButton.href = `https://wa.me/${comp.wa}?text=${encodeURIComponent(msg)}`;
+      el.filterNote.textContent = (isSubsidized || kwhMonth < 320) && state.utility === "edes"
+        ? "Vista dueño de empresa: este lead fue alertado automáticamente de que su consumo está subsidiado, evitando pérdida de tiempo."
+        : "Vista dueño de empresa: recibes distribuidora, kWh reales, factura y tipo de sistema antes de llamar.";
+    }
+
+    el.companySelect.addEventListener("change", (e) => applyCompany(e.target.value));
+
+    document.querySelectorAll("#utilityGroup button").forEach(b => b.addEventListener("click", () => {
+      state.utility = b.getAttribute("data-utility");
+      updateAllButtons();
+      calculate();
+    }));
+
+    document.querySelectorAll("#propGroup button").forEach(b => b.addEventListener("click", () => {
+      state.prop = b.getAttribute("data-prop");
+      updateAllButtons();
+      calculate();
+    }));
+
+    document.querySelectorAll("#archGroup button").forEach(b => b.addEventListener("click", () => {
+      state.arch = b.getAttribute("data-arch");
+      updateAllButtons();
+      calculate();
+    }));
+
+    document.querySelectorAll("#payGroup button").forEach(b => b.addEventListener("click", () => {
+      state.pay = b.getAttribute("data-pay");
+      updateAllButtons();
+      calculate();
+    }));
+
+    el.billSlider.addEventListener("input", (e) => {
+      state.billRD = Number(e.target.value);
+      calculate();
+    });
+
+    el.clientName.addEventListener("input", (e) => {
+      state.name = e.target.value;
+      calculate();
+    });
+
+    el.clientCity.addEventListener("change", (e) => {
+      state.city = e.target.value;
+      calculate();
+    });
+
+    el.copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(el.waPreview.textContent);
+        const orig = el.copyBtn.textContent;
+        el.copyBtn.textContent = "Copiado ✓";
+        setTimeout(() => { el.copyBtn.textContent = orig; }, 1600);
+      } catch {
+        el.copyBtn.textContent = "Copia manual";
+      }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const paramCompany = (params.get("empresa") || "").toLowerCase();
+    if (params.get("clean") === "1") {
+      document.getElementById("demoBar").classList.add("hidden");
+    }
+    applyCompany(paramCompany in COMPANIES ? paramCompany : "powerhaus");
+  </script>
+</body>
+</html>
